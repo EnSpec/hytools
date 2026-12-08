@@ -86,6 +86,20 @@ if __name__== "__main__":
 There is also a script for combining three steps of FlexBRDF with subgroup for TOPO ([run_single_process_topogroup_merge_v3.py](../scripts/no_ray/run_single_process_topogroup_merge_v3.py)) It controls and monitors the workflow to run three related scripts ([image_correct_get_raw_sample_chtc.py](../scripts/no_ray/image_correct_get_raw_sample_chtc.py) for extracting raw samples, [image_correct_combine_topo_sample_chtc.py](../scripts/no_ray/image_correct_combine_topo_sample_chtc.py) for gathering samples in the same TOPO subgroup, and the final script for merging them for BRDF [image_correct_combine_sample_chtc.py](../scripts/no_ray/image_correct_combine_sample_chtc.py)). 
 
 
+### The steps for either Single-group TOPO or Subgrouped-TOPO correction in the Gram matrix version
+
+Gram matrix version for FlexBRDF is enabled when
+```kernels_fit_type``` in the ```brdf``` part of the configuration is set to ```ols-gram```. In some situations, this mode reduces the memory usage by moving smaller files among working nodes.
+
+| Step | Single-group TOPO | Subgrouped-TOPO | Workers Needed | Product |
+| --- | --- | --- |--|--|
+| Draw samples from each tile/line | image_correct_get_sample_chtc.py | image_correct_get_raw_sample_chtc.py | 1 per tile |  h5 |
+| Merge subgroup samples |  | image_correct_combine_topo_sample_chtc_gram.py | 1 per subgroup | json |
+| Get NDVI bins by using sample NDVI | image_correct_combine_sample_chtc_gram.py (Phase 1) | image_correct_combine_sample_chtc_gram.py (Phase 1) | 1 | json |
+| Calculate Gram matrix  | calc_gram_by_bin.py | calc_gram_by_bin_h5.py  | 1 per tile | h5 |
+| Merge Gram matrix and estimate model | image_correct_combine_sample_chtc_gram.py (Phase 2) | image_correct_combine_sample_chtc_gram.py (Phase 2) | 1 | json |
+
+
 ### Export corrected images
 
 After the previous two steps for TOPO/BRDF model estimation, user can export corrected images with those precomputed coefficients. 
