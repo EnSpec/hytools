@@ -93,6 +93,7 @@ source_suffix = {
 }
 
 html_theme_options = {
-    'display_version': True,
+    #'display_version': True,
+    'version_selector': True,
 }
 
