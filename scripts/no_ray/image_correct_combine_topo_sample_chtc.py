@@ -24,6 +24,15 @@ def main():
     sample_folder = sys.argv[2]
     topo_subgroup_id = sys.argv[3]
 
+    if len(sys.argv)>4:
+        bool_recalculate_ndi = int(sys.argv[4])
+        if not bool_recalculate_ndi in [1,0]:
+            print("Please set the mode for calculating NDVI mode (4th parameter: 0-Use existing NDVI in H5;1-Recalculate NDVI)")
+            return
+        bool_recalculate_ndi = bool(bool_recalculate_ndi)
+    else:
+        bool_recalculate_ndi = True
+
     with open(config_file, 'r') as outfile:
         config_dict = json.load(outfile)
 
@@ -35,7 +44,7 @@ def main():
 
         sample_h5_list=[]
         for each_img_name in subgroup.keys():
-            each_h5_name = f"{sample_folder}/{os.path.splitext(os.path.basename(each_img_name))[0]}_pretopo_sample.h5"
+            each_h5_name = f"{sample_folder}/{os.path.splitext(os.path.basename(each_img_name))[0]}_pretopo_sample_v0.h5"
             if not os.path.exists(each_h5_name):
                 print(f"File:'{each_h5_name}' is not found, skip this...")
                 continue            
@@ -47,7 +56,7 @@ def main():
             print(f"Cannot find subgroup '{topo_subgroup_id}', exit.")
             return
 
-        sample_dict = load_sample_h5(sample_h5_list)
+        sample_dict = load_sample_h5(sample_h5_list,bool_recalculate_ndi)
 
         calc_topo_single_post(sample_dict,topo_dict) #,update topo coeffs
 
@@ -64,7 +73,7 @@ def main():
         print("No subgroup is defined, exit.")
 
 
-def load_sample_h5(h5_file_list):
+def load_sample_h5(h5_file_list,bool_recalculate_ndi):
 
     h5_all_dict = {}
 
@@ -81,11 +90,14 @@ def load_sample_h5(h5_file_list):
         cosine_i_samples = h5_obj["cosine_i_samples"][()]
         bad_bands = h5_obj["bad_bands"][()]
 
-        h5_obj.close()
+        if bool_recalculate_ndi:
+            sample_nir=refl_samples[:,get_wave(850,wavelist)]
+            sample_red=refl_samples[:,get_wave(660,wavelist)]
+            sample_ndi = (sample_nir-sample_red)/(sample_nir+sample_red)
+        else:
+            sample_ndi = h5_obj["ndvi_samples"][()]
 
-        sample_nir=refl_samples[:,get_wave(850,wavelist)]
-        sample_red=refl_samples[:,get_wave(660,wavelist)]
-        sample_ndi = (sample_nir-sample_red)/(sample_nir+sample_red)
+        h5_obj.close()
 
         h5_all_dict[h5name] =  {
           "kernels_samples":kernel_samples,
@@ -110,7 +122,7 @@ def export_coeffs_topo(data_dict,export_dict,images,h5_list):
     for img_order, image in enumerate(images):
         coeff_file = export_dict['output_dir']
         coeff_file += os.path.splitext(os.path.basename(image))[0]
-        coeff_file += "_%s_coeffs_%s_chtc.json" % ("topo",export_dict["suffix"])
+        coeff_file += "_%s_coeffs_%s_chtc_v0.json" % ("topo",export_dict["suffix"])
 
         with open(coeff_file, 'w') as outfile:
             corr_dict = data_dict[h5_list[img_order]]['topo_dict']
@@ -139,7 +151,7 @@ def get_wave(wave,wavelengths):
 
 def export_h5(imagename,export_dict,obj_dict):
 
-    out_filename = f"{export_dict['output_dir']}{os.path.splitext(os.path.basename(imagename))[0]}_prebrdf_sample.h5"
+    out_filename = f"{export_dict['output_dir']}{os.path.splitext(os.path.basename(imagename))[0]}_prebrdf_sample_v0.h5"
 
     h5_obj = h5py.File(out_filename, "w")
     h5_obj.attrs['Image Name']=f"{os.path.splitext(os.path.basename(imagename))[0]}"
@@ -153,6 +165,9 @@ def export_h5(imagename,export_dict,obj_dict):
 
     dset4 = h5_obj.create_dataset("image_wavelengths", data=obj_dict["full_image_wavelist"])
     dset5 = h5_obj.create_dataset("bad_bands", data=obj_dict["bad_bands"])
+
+    dset6 = h5_obj.create_dataset("ndvi_samples", data=obj_dict["ndi_samples"])
+    dset6.attrs['Description']="NDVI calculated by raw reflectances of 850nm and 660nm, and no correction is applied."
 
     h5_obj.close()
     print(f"{out_filename} saved.")
@@ -187,7 +202,6 @@ def calc_topo_single_post(sample_dict,topo_dict):
     if feasible_sample_count>10:
         used_reflectance_samples = combine_refl[mask==1,:]
         used_cos_i = combine_cos_i[mask==1]
-
         topo_dict['coeffs'] = {}
 
         band_cursor=0

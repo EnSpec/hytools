@@ -41,6 +41,7 @@ from scipy.optimize import nnls
 import ray
 from ..misc import update_topo
 from ..misc import progbar
+from ..misc import reg_lad
 
 def calc_c(data,cosine_i,fit_type = 'ols'):
     """Calculate the topographic correction coefficient (c) for the input data.
@@ -69,6 +70,10 @@ def calc_c(data,cosine_i,fit_type = 'ols'):
         slope, intercept = np.linalg.lstsq(X, data,rcond=-1)[0].flatten()
     elif fit_type == 'nnls':
         slope, intercept = nnls(X, data)[0].flatten()
+    elif fit_type == 'lad':
+        slope, intercept = reg_lad(X, data)
+        slope = max(0,slope[0])
+        intercept = max(0,intercept)
 
     # Eq 8. Soenen et al. 2005
     c= intercept/slope

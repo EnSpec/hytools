@@ -31,6 +31,7 @@ from .kernels import calc_volume_kernel,calc_geom_kernel
 from ..masks import mask_create
 from ..misc import progbar, pairwise
 from ..misc import update_brdf
+from ..misc import reg_huber
 from ..plotting import flex_diagno_plot
 
 def flex_brdf(actors,config_dict):
@@ -77,6 +78,7 @@ def ndvi_stratify(hy_obj):
         class_mask[idxRand[0],idxRand[1]] = 0
 
     class_mask = class_mask.astype(np.int8)
+
     hy_obj.ancillary['ndvi_classes'] = class_mask
 
 
@@ -141,7 +143,7 @@ def get_band_samples(hy_obj,args):
                            corrections = hy_obj.corrections)
     return band[hy_obj.ancillary['ndvi_classes'] !=0]
 
-def solve_bins(X, classes, Y, bins, band_nums):
+def solve_bins(X, classes, Y, bins, band_nums, type='ols'):
     '''Least squares fit of every NDVI bin, all bands at once.
 
     In a bin every band shares the same design matrix X (volume kernel, geometric
@@ -159,9 +161,13 @@ def solve_bins(X, classes, Y, bins, band_nums):
     Returns {band_num: [[f_vol, f_geo, f_iso] per bin]}, the layout of brdf['coeffs'].
     '''
     coeffs = np.zeros((len(bins), X.shape[1], Y.shape[1]))
+
     for i, bin_num in enumerate(bins):
         bin_mask = (classes == bin_num)
-        coeffs[i] = np.linalg.lstsq(X[bin_mask], Y[bin_mask], rcond=-1)[0]
+        if type=="ols":
+            coeffs[i] = np.linalg.lstsq(X[bin_mask], Y[bin_mask], rcond=-1)[0]
+        elif type=="huber":
+            coeffs[i] = reg_huber((X[bin_mask])[:,:2], Y[bin_mask])
     return {int(band_num): coeffs[:, :, j].tolist() for j, band_num in enumerate(band_nums)}
 
 def calc_flex_single(hy_obj,brdf_dict):

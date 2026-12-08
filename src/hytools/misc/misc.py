@@ -20,6 +20,14 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 """
 from itertools import tee
 import re
+import numpy as np
+from scipy.optimize import minimize
+
+from sklearn.linear_model import HuberRegressor
+from sklearn.model_selection import GridSearchCV, train_test_split
+from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import StandardScaler
+from sklearn.multioutput import MultiOutputRegressor
 
 def progbar(curr, total, full_progbar = 100):
     '''Display progress bar.
@@ -159,3 +167,69 @@ def wkt_parse_update(wkt_string):
         return new_wkt_string, zone_tag
     #else:
     return wkt_string, None  # do not update
+
+def reg_lad(X, y):
+    if not X.shape[0]==y.shape[0]:
+        return None, None
+
+    def l1_loss(params):
+        predictions = X @ params
+        return np.sum(np.abs(y - predictions))
+    
+    # Initial guess for parameters (slopes + intercept)
+    init_params = np.zeros(X.shape[1])
+    
+    # Minimize L1 loss
+    res = minimize(l1_loss, init_params, method='Nelder-Mead')
+
+    coef = res.x[:-1]
+    intercept = res.x[-1]
+    return coef, intercept
+
+def reg_huber(X,y):
+
+    # 2. Split into train and test sets
+    X_train, X_test, y_train, y_test = train_test_split(
+        X, y, test_size=0.2, random_state=42
+    )
+
+    # 3. Build a pipeline combining scaling and the HuberRegressor
+    pipeline = Pipeline(
+        [
+            ("scaler", StandardScaler()),
+            ("huber", MultiOutputRegressor(HuberRegressor(fit_intercept=True))),
+        ]
+    )
+
+    # 4. Define the hyperparameter grid to search
+    param_grid = {
+        "huber__estimator__epsilon": [1.1, 1.35, 1.5, 1.75, 2.0],
+        "huber__estimator__alpha": [0.0001, 0.001, 0.01, 0.1, 1.0],
+        "huber__estimator__max_iter": [500],
+    }
+
+    # 5. Perform Grid Search with Cross-Validation
+    grid_search = GridSearchCV(
+        pipeline, param_grid, cv=5, scoring="neg_mean_absolute_error" , n_jobs=-1
+    ) #"neg_mean_squared_error"
+    grid_search.fit(X_train, y_train)
+
+    # 6. Output best parameters and evaluate
+
+    # Predict on test set using the best model
+    best_model = grid_search.best_estimator_
+    test_score = best_model.score(X_test, y_test)
+    #print(f"Test MAE Score: {test_score:.4f}")
+
+    # Method 1: Access by step name
+    fitted_multi_regr = best_model.named_steps['huber']
+    coefficients = np.array([est.coef_ for est in fitted_multi_regr.estimators_])  #pipeline.named_steps['huber'].coef_
+    intercept = np.array([est.intercept_ for est in fitted_multi_regr.estimators_]) #pipeline.named_steps['huber'].intercept_
+    scale_avg = best_model.named_steps['scaler'].mean_
+    scale_std = best_model.named_steps['scaler'].scale_
+
+    std_coef = coefficients/scale_std
+    std_intercept =  - (std_coef@scale_avg[:,None]).ravel()
+    std_intercept += intercept
+
+    return np.column_stack((std_coef, std_intercept)).T

@@ -70,7 +70,8 @@ def apply_corrections_single(hy_obj,config_dict):
 
     header_dict = hy_obj.get_header()
     header_dict['data ignore value'] = hy_obj.no_data
-    header_dict['data type'] = 4
+    #header_dict['data type'] = 4
+    #header_dict['data type'] = 2
 
     output_name = config_dict['export']['output_dir']
     output_name += os.path.splitext(os.path.basename(hy_obj.file_name))[0]
