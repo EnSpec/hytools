@@ -42,15 +42,21 @@ jobs:
         run: python -m pip install dist/*.whl
         
       - name: Get tag version
+        id: get_tag
         run: |
-          VERSION=${{ github.ref_name }}
-          echo "Version is $VERSION"        
+          #  trigger the workflow on tag pushes instead of branch pushes
+          #VERSION=${{ github.ref_name }}
+          #echo "Version is $VERSION"        
+    
+          TAG=$(git describe --tags --abbrev=0)
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
 
       - name: Build HTML Documentation
         run: |
           # Change directory to where your Makefile / conf.py resides (usually 'docs')
           #cd docs/source/
           # Run the Sphinx build command to catch any compilation errors
+          echo "Latest tag is: ${{ steps.get_tag.outputs.tag }}"
           sphinx-build -b html docs/source/ docs/_build/html
 
       - name: Save HTML output
