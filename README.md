@@ -78,7 +78,7 @@ uv pip install git+https://github.com/EnSpec/hytools.git
 Supports of image I/O
 | Function | Key name in configuration file or parameter name in function | Format Name | Description
 | :--- | :--- |:--- |:--- |
-| Read | <i>file_type</i> | <i>envi</i><br> <i>neon</i><br> <i>emit</i><br> <i>ncav</i> |ENVI <br> NEON AOP HDF5 <br>EMIT NetCDF <br>AVIRIS NetCDF|
+| Read | <i>file_type</i> | <i>envi</i><br> <i>neon</i><br> <i>emit</i><br> <i>ncav</i><br> <i>tanager</i> |ENVI <br> NEON AOP HDF5 <br>EMIT NetCDF <br>AVIRIS NetCDF<br>Tanager HDF5|
 | Write | <i>export</i> : <i>image_format</i><br><i>export_type</i> | <i>envi</i><br><i>netcdf</i> | ENVI<br>NetCDF|
 
 
