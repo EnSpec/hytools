@@ -1,11 +1,12 @@
 # HyTools
 
 
-[![DOI](https://zenodo.org/badge/315419247.svg)](https://zenodo.org/badge/latestdoi/315419247)
-
-[![PyPI Version](https://shields.io)](https://pypi.org)
-
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.5997755.svg)](https://doi.org/10.5281/zenodo.5997755)
+![GitHub release](https://img.shields.io/github/v/release/EnSpec/hytools)
+[![PyPI Version](https://img.shields.io/pypi/v/hy-tools)](https://pypi.org/project/hy-tools/) ![PyPI Format](https://img.shields.io/pypi/format/hy-tools)
+<img alt="Python Version from PEP 621 TOML" src="https://img.shields.io/python/required-version-toml?tomlFilePath=https%3A%2F%2Fraw.githubusercontent.com%2Fenspec%2Fhytools%2Fmaster%2Fpyproject.toml">
 [![License: GPL v3](https://img.shields.io/badge/License-GPL%20v3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0)
+![GitHub code size in bytes](https://img.shields.io/github/languages/code-size/EnSpec/hytools) ![GitHub repo size](https://img.shields.io/github/repo-size/EnSpec/hytools)
 
 HyTools is a python library for processing airborne and spaceborne imaging spectroscopy data, supporting simultaneous brightness adjustment and normalization on large datasets. 
 

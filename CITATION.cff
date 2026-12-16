@@ -30,12 +30,31 @@ authors:
     family-names: Greenberg
     email: egreenberg@ucsb.edu
     affiliation: University of California, Santa Barbara
+  - given-names: Kyle
+    family-names: Kovach
+    email: kyle.kovach@wisc.edu
+    affiliation: University of Wisconsin - Madison
+    orcid: 'https://orcid.org/0000-0002-1498-6363'
+  - given-names: Beckett
+    family-names: Hills
+    email: whills@wisc.edu
+    affiliation: University of Wisconsin - Madison
+  - given-names: Brendan
+    family-names: Heberlein
+    email: bheberlein@wisc.edu
+    affiliation: University of Wisconsin - Madison
   - given-names: Philip
     family-names: Townsend
     email: ptownsend@wisc.edu
     affiliation: University of Wisconsin - Madison
 
 identifiers:
+  - type: doi
+    value: 10.5281/zenodo.16900026
+    description: Release 1.6.1
+  - type: doi
+    value: 10.5281/zenodo.15240407
+    description: Release 1.6.0
   - type: doi
     value: 10.5281/zenodo.12573700
     description: Release 1.5.1
@@ -62,6 +81,6 @@ keywords:
   - topographic correction
   - hyperspectral
 license: GPL-3.0
-commit: acd11db3d655b017ad2dd6ed382fe1e7f385fde9
-version: 1.5.1
-date-released: '2024-06-27'
+commit: a3f31864ee4977d82e35321a985534cef0e88215
+version: 1.6.1
+date-released: '2025-08-19'
