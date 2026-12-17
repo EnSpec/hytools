@@ -156,7 +156,7 @@ def calc_volume_kernel(solar_az,solar_zn,sensor_az,sensor_zn,kernel):
         # Eq 8 Roujean et al. JGR 1992
         k_vol1 = (4/(3*np.pi)) * (1/(np.cos(solar_zn) + np.cos(sensor_zn)))
         k_vol2 = (((np.pi/2) - phase) * np.cos(phase) + np.sin(phase))
-        k_vol = k_vol1*(k_vol2- (1/3))
+        k_vol = k_vol1*k_vol2 - (1/3)
         if kernel == 'hotspot':
             # Eq. 12 Maignan et al. RSE 2004
             k_vol =  k_vol1* k_vol2 * (1 + (1 + (phase/np.radians(1.5)))**-1) - (1/3)
