@@ -121,7 +121,8 @@ config_dict["topo"]['calc_mask'] = [["ndi", {'band_1': 850,'band_2': 660,
                                     ['cloud',{'method':'zhai_2018',
                                               'cloud':True,'shadow':True,
                                               'T1': 0.01,'t2': 1/10,'t3': 1/4,
-                                              't4': 1/2,'T7': 9,'T8': 9}]]
+                                              't4': 1/2,'T7': 9,'T8': 9}],
+                                   ['aggressive_cloud', {'buffer_m': 60}]]
 
 config_dict["topo"]['apply_mask'] = [["ndi", {'band_1': 850,'band_2': 660,
                                              'min': 0.1,'max': 1.0}],
@@ -196,7 +197,8 @@ config_dict["brdf"]['calc_mask'] = [["ndi", {'band_1': 850,'band_2': 660,
                                     ['cloud',{'method':'zhai_2018',
                                               'cloud':True,'shadow':True,
                                               'T1': 0.01,'t2': 1/10,'t3': 1/4,
-                                              't4': 1/2,'T7': 9,'T8': 9}]]
+                                              't4': 1/2,'T7': 9,'T8': 9}],
+                                   ['aggressive_cloud', {'buffer_m': 60}]]
 
 config_dict["brdf"]['apply_mask'] = [["ndi", {'band_1': 850,'band_2': 660,
                                               'min': 0.05,'max': 1.0}]]
