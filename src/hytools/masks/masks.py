@@ -20,12 +20,14 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 '''
 from .calc_apply import *
 from .cloud import *
+from .aggressive_cloud import *
 
 mask_dict = {'ndi' : ndi,
              'neon_edge' : neon_edge,
              'kernel_finite': kernel_finite,
              'ancillary':  ancillary,
              'cloud': cloud,
+             'aggressive_cloud': aggressive_cloud,
              'water': water,
              'band': band,
              'external' : external}
